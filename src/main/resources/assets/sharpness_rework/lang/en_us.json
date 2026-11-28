@@ -1,0 +1,6 @@
+{
+  "tooltip.sharpness_rework.heading": "Enchantment damage bonuses (theoretical)",
+  "tooltip.sharpness_rework.bonus": "%s: +%s%% damage",
+  "tooltip.sharpness_rework.conditional": " (valid targets only)",
+  "tooltip.sharpness_rework.cap": "  Extra damage capped at %s HP"
+}

@@ -1,0 +1,6 @@
+{
+  "tooltip.sharpness_rework.heading": "Bonusy poškození očarování (teoretické)",
+  "tooltip.sharpness_rework.bonus": "%s: +%s%% poškození",
+  "tooltip.sharpness_rework.conditional": " (pouze vhodné cíle)",
+  "tooltip.sharpness_rework.cap": "  Bonus omezen na %s bodů zdraví"
+}

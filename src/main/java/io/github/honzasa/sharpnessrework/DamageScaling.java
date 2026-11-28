@@ -1,17 +1,35 @@
 package io.github.honzasa.sharpnessrework;
 
 public final class DamageScaling {
+    public enum Mode { LINEAR, COMPOUND, POWER, DIMINISHING }
+
+    // All caps use zero for unlimited. Absolute caps constrain the added
+    // bonus, never lower the incoming damage from the weapon or other effects.
+    public record Rule(Mode mode, double percent, double exponent,
+                       int maxScalingLevel, double maxBonusPercent, double maxBonusDamage) {}
+
     private DamageScaling() {}
 
-    // Replace a positive original enchantment contribution, not the underlying hit.
-    // No original contribution means the enchantment's condition did not apply.
-    public static float replaceBonus(float before, float after, int level, double percent) {
-        if (level <= 0 || percent < 0 || !Double.isFinite(percent)
-                || !Float.isFinite(before) || !Float.isFinite(after)
-                || before < 0 || after <= before) {
-            return after;
-        }
-        double result = before * (1.0 + percent * level / 100.0);
-        return (float) Math.min(result, Float.MAX_VALUE);
+    public static double bonusFraction(int level, Rule rule) {
+        if (level <= 0 || rule == null || rule.percent() <= 0.0) return 0.0;
+        int n = rule.maxScalingLevel() > 0 ? Math.min(level, rule.maxScalingLevel()) : level;
+        double rate = rule.percent() / 100.0;
+        double bonus = switch (rule.mode()) {
+            case LINEAR -> rate * n;
+            case COMPOUND -> Math.expm1(n * Math.log1p(rate));
+            case POWER -> rate * Math.pow(n, rule.exponent());
+            case DIMINISHING -> rate * Math.log1p(n) / Math.log(2.0);
+        };
+        if (rule.maxBonusPercent() > 0.0) bonus = Math.min(bonus, rule.maxBonusPercent() / 100.0);
+        // Keep calculations and tooltip formatting finite even for very high levels.
+        return Math.max(0.0, Math.min(bonus, Float.MAX_VALUE));
+    }
+
+    public static float replaceBonus(float before, float after, int level, Rule rule) {
+        if (rule == null || level <= 0 || !Float.isFinite(before)
+                || !Float.isFinite(after) || before < 0 || after <= before) return after;
+        double bonus = (double) before * bonusFraction(level, rule);
+        if (rule.maxBonusDamage() > 0.0) bonus = Math.min(bonus, rule.maxBonusDamage());
+        return (float) Math.min(before + bonus, Float.MAX_VALUE);
     }
 }

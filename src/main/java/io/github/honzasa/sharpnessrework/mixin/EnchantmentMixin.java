@@ -31,9 +31,9 @@ public abstract class EnchantmentMixin {
             @Share("sharpnessReworkBefore") LocalFloatRef before) {
         var registry = world.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
         var id = registry.getKey((Enchantment) (Object) this);
-        double percent = ReworkConfig.percent(id);
-        if (percent >= 0.0) {
-            damage.setValue(DamageScaling.replaceBonus(before.get(), damage.floatValue(), level, percent));
+        var rule = ReworkConfig.rule(id);
+        if (rule != null) {
+            damage.setValue(DamageScaling.replaceBonus(before.get(), damage.floatValue(), level, rule));
         }
     }
 }

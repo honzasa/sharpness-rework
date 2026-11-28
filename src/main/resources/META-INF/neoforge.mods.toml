@@ -4,9 +4,9 @@ license="MIT"
 
 [[mods]]
 modId="sharpness_rework"
-version="1.3.0"
+version="1.5.0"
 displayName="Sharpness Rework"
-description="Configurable percentage damage for Sharpness, Smite, Bane of Arthropods, Power and Impaling."
+description="Configurable damage curves, caps and tooltips for Sharpness, Smite, Bane of Arthropods, Power and Impaling."
 
 [[mixins]]
 config="sharpness_rework.mixins.json"

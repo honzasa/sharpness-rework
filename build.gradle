@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+group = 'io.github.honzasa'
+version = '1.3.0'
+base { archivesName = 'SharpnessRework-1.21.1' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+repositories { mavenCentral() }
+neoForge {
+    version = '21.1.187'
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods {
+        sharpness_rework { sourceSet(sourceSets.main) }
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('jar', Jar) {
+    archiveClassifier = 'neoforge'
+    from('LICENSE')
+}
+tasks.register('verifyScaling', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.honzasa.sharpnessrework.DamageScalingTest'
+}
+tasks.named('check') { dependsOn 'verifyScaling' }

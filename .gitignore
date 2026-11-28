@@ -1,5 +1,8 @@
 dist/
-__pycache__/
-*.pyc
+build/
+.gradle/
 .idea/
-.vscode/
+run/
+runs/
+*.iml
+__pycache__/

@@ -1,74 +1,82 @@
 # Sharpness Rework
 
-**Minecraft 1.21.1 • NeoForge • v1.1.0**
+**Minecraft 1.21.1 • NeoForge 21.1.187+ • v1.3.0**
 
-A lightweight mod that replaces Sharpness's flat damage bonus with a linear percentage multiplier. Install one JAR in `mods/`; no manual datapack installation or changes to other mod JARs are required.
+Configurable linear percentage-based damage bonuses for five vanilla enchantments. Install one JAR in mods; no manual datapacks or editing other mods.
 
-## Damage
+## Enchantments
 
-At the Sharpness effect stage, `damage × (1 + 0.10 × level)`.
-
-| Sharpness | Bonus | Example: 20 damage |
+| Enchantment | Default per level | Level V multiplier |
 | --- | ---: | ---: |
-| I | +10% | 22 |
-| V | +50% | 30 |
-| X | +100% | 40 |
-| XX | +200% | 60 |
-| L | +500% | 120 |
+| Sharpness | +10% | 1.5x |
+| Smite | +20% | 2x |
+| Bane of Arthropods | +20% | 2x |
+| Power | +25% | 2.25x |
+| Impaling | +20% | 2x |
 
-These are theoretical values before other modifiers, armor, cooldown and critical hits. The bonus is linear, not compounded per level. The mod does not add a new enchantment ID or increase the level cap itself.
+Formula: incoming damage at the enchantment's processing stage × (1 + level × percentPerLevel / 100). Scaling is linear per enchantment. If multiple effects apply, their multipliers may stack sequentially. Armor, attack cooldown, projectile velocity, critical hits and other mods can affect final damage. Power replaces the original bow damage effect, not the projectile's final rounded damage.
+
+Original target restrictions and non-damage effects (including Bane's slowness) are retained. The mod only replaces a positive contribution made by one of the five selected enchantments; a condition that does not apply leaves damage unchanged. It does not change level caps, enchantment availability, or registry IDs. Apothic Enchanting can still handle higher levels, and Apotheosis can supply effective level bonuses.
+
+## Configuration
+
+After the first launch, close Minecraft and edit `config/sharpness-rework.toml` in your instance (or the dedicated server's config directory). Example:
+
+```toml
+enabled = true
+
+[sharpness]
+enabled = true
+percentPerLevel = 10.0
+
+[smite]
+enabled = true
+percentPerLevel = 20.0
+
+[bane_of_arthropods]
+enabled = true
+percentPerLevel = 20.0
+
+[power]
+enabled = true
+percentPerLevel = 25.0
+
+[impaling]
+enabled = true
+percentPerLevel = 20.0
+```
+
+Set each percentPerLevel independently (0–1000). Zero removes that positive damage bonus; enabled = false restores the original enchantment effect. The global enabled switch disables the entire rework. Restart the game/server after editing; no rebuild required. Server-side settings control gameplay.
 
 ## Compatibility
 
-| Mod / environment | Support |
-| --- | --- |
-| Minecraft 1.21.1 + NeoForge 21.1.187+ (21.1.x) | Target platform; no additional mod required |
-| Apothic Enchanting 1.5.2+ | Optional load-order declaration; definition matches the supplied 1.5.2 Sharpness JSON except for the damage effect |
-| Apotheosis 8.5.2+ | Optional load-order declaration; intended to work with gem/affix enchantment bonuses |
-| Apothic Attributes 2.4.0+ | Optional load-order declaration; actual modifier interactions require testing |
-| Other weapon mods | Expected to work if they use normal Minecraft enchantment damage processing; not tested |
-| Other Sharpness-overriding mods/datapacks | Potential conflict: only one winning definition is loaded |
+- NeoForge 21.1.187 or later in the 21.1 series; Java 21.
+- Apothic Enchanting 1.5.2+, Apotheosis 8.5.2+, Apothic Attributes 2.7.0+: optional dependencies, intended compatibility, not yet tested in-game.
+- No replacement enchantment JSON is shipped in v1.3.0, avoiding direct data-resource conflicts with these mods.
+- Mods that replace vanilla damage processing or add multiple custom damage effects to the same enchantment may interact differently: the rework replaces the enchantment's aggregate positive contribution.
+- Install on server and clients for multiplayer. Fabric and Forge are not supported.
 
-**Status:** static checks passed; no in-game compatibility tests have been run. Dependency ordering is declared, but resource priority and effective levels must be confirmed in a real modpack. Version ranges are intended targets, not a guarantee of compatibility with every newer release.
+## Install / upgrade
 
-The definition preserves Apothic Enchanting 1.5.2's lack of an `exclusive_set`, so Sharpness is not itself marked exclusive even when this mod is installed alone; other enchantments may still impose restrictions. Its base `max_level` remains 5; Apothic Enchanting may override the cap. No custom Java runtime code, Mixins or external libraries are bundled.
+1. Download the JAR from the successful [Actions build](https://github.com/honzasa/sharpness-rework/actions).
+2. Remove all previous Sharpness Rework JARs; do not keep v1.1.0 alongside v1.3.0.
+3. Put the new JAR in mods and launch Minecraft.
+4. Edit the config if desired and restart.
 
-## Installation
+## Build and verification
 
-1. Download the matching JAR from the GitHub Actions build artifact or build it below.
-2. Remove any older Sharpness Rework JAR from `mods/`.
-3. Put the new JAR in your Minecraft 1.21.1 NeoForge instance's `mods/` folder. For multiplayer, install the same mod on server and clients.
-4. Keep Apothic Enchanting and its dependencies if your modpack uses them.
-5. Back up your world before changing mods. Start Minecraft and test a clean weapon against an unarmored target with full attack cooldown.
-
-For a controlled test, compare the same weapon without enchantment and with Sharpness V. The intended ratio is 1.5 at the enchantment stage. Verify high levels separately with Apothic Enchanting. If damage remains additive, check `logs/latest.log` and competing resource definitions. The mod has no in-game config or custom tooltip.
-
-## Build from source
-
-Requires Python 3.11+ (no Gradle or Java compilation needed).
-
-Windows:
-
-```powershell
-py -3 build.py
-```
-
-Linux/macOS:
+Requires Java 21 and Gradle 9.2.1. Run:
 
 ```sh
-python3 build.py
+gradle clean build
 ```
 
-Output: `dist/SharpnessRework-1.21.1-1.1.0-neoforge.jar`.
+Output: `build/libs/SharpnessRework-1.21.1-1.3.0-neoforge.jar`.
 
-To adjust scaling, edit `src/main/resources/data/minecraft/enchantment/sharpness.json`: set `base` to `1 + bonus`, and `per_level_above_first` to `bonus` (e.g. 1.05 and 0.05 for 5%). Rebuild and restart. The version and metadata are in `src/main/resources/META-INF/neoforge.mods.toml`.
+GitHub Actions compiles the Java mod, runs scaling tests and uploads the JAR. Runtime tests remain required: test all five enchantments, valid/invalid targets, disabled config, high levels, and a modpack with Apothic Enchanting and Apotheosis. Use identical equipment and targets, full cooldown, no random modifiers. Compare measured damage rather than tooltip values.
 
-## How it works
+## Implementation
 
-NeoForge's `lowcodefml` loader packages data as a mod. The replacement `minecraft:sharpness` definition uses the native `minecraft:multiply` enchantment value effect. Existing Sharpness items retain the same registry ID. No original mod JAR is redistributed.
+NeoForge Java mod using a Mixin on Enchantment.modifyDamage. It records incoming damage, allows the original conditional effect to execute, then replaces its positive contribution for supported registry IDs with the configured multiplier. The previous low-code JSON override is removed. No original mod JAR is redistributed.
 
-References: [NeoForge mod metadata](https://docs.neoforged.net/docs/1.21.1/gettingstarted/modfiles/), [NeoForge resources](https://docs.neoforged.net/docs/1.21.1/resources/), [Apothic Enchanting](https://www.curseforge.com/minecraft/mc-mods/apothic-enchanting).
-
-## License
-
-MIT for this project's original files; third-party game definitions retain their respective rights. Not affiliated with Mojang or the Apotheosis project.
+MIT license. Not affiliated with Mojang or Apotheosis.

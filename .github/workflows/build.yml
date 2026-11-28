@@ -3,6 +3,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish v1.5.0 pre-release after successful build'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -14,12 +19,34 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: gradle/actions/wrapper-validation@v4
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.2.1'
-      - run: gradle --no-daemon clean build
+      - run: ./gradlew --no-daemon clean build
       - uses: actions/upload-artifact@v4
         with:
           name: SharpnessRework-1.5.0
           path: build/libs/*-neoforge.jar
           if-no-files-found: error
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[release v1.5.0]')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SharpnessRework-1.5.0
+          path: release-assets
+      - name: Package source with wrapper
+        run: git archive --format=zip --prefix=sharpness-rework-1.5.0/ --output=release-assets/SharpnessRework-1.5.0-source.zip HEAD
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.5.0 >/dev/null 2>&1; then
+            echo "v1.5.0 already exists; leaving existing release unchanged."
+            exit 0
+          fi
+          gh release create v1.5.0 release-assets/* --target "$GITHUB_SHA" --title "Sharpness Rework v1.5.0" --prerelease --notes-file RELEASE_NOTES.md

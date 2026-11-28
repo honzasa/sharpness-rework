@@ -72,15 +72,25 @@ Enchanted equipment displays a separate theoretical damage bonus line per suppor
 
 ## Install / upgrade
 
-Remove previous Sharpness Rework JARs, download the JAR from a successful [Actions build](https://github.com/honzasa/sharpness-rework/actions), place it in mods, back up your world and launch. Do not mix versions.
+Remove previous Sharpness Rework JARs, download the JAR from [Releases](https://github.com/honzasa/sharpness-rework/releases) or a successful [Actions build](https://github.com/honzasa/sharpness-rework/actions), place it in mods, back up your world and launch. Do not mix versions.
 
 ## Build and tests
 
-Java 21 and Gradle 9.2.1:
+Java 21 is required. The included Gradle Wrapper downloads and verifies Gradle 9.2.1 automatically; no system Gradle installation is needed.
+
+Windows (PowerShell):
+
+```powershell
+.\gradlew.bat clean build
+```
+
+Linux/macOS:
 
 ```sh
-gradle clean build
+./gradlew clean build
 ```
+
+The release source ZIP includes the wrapper scripts, wrapper JAR and configuration. The mod JAR alone does not include build tools. Gradle wrapper components are supplied under Apache-2.0; see their notices and the official Gradle project.
 
 Output: `build/libs/SharpnessRework-1.21.1-1.5.0-neoforge.jar`.
 

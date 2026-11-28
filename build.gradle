@@ -28,3 +28,9 @@ tasks.register('verifyScaling', JavaExec) {
     mainClass = 'io.github.honzasa.sharpnessrework.DamageScalingTest'
 }
 tasks.named('check') { dependsOn 'verifyScaling' }
+
+// Scaling checks are a standalone JavaExec program, not JUnit tests.
+// Gradle 9 fails if test sources exist but no framework tests are discovered.
+tasks.named('test', Test) {
+    failOnNoDiscoveredTests = false
+}
